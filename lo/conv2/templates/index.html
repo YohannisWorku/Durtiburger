@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID Card Generator - Screenshot Processor</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #333; }
+.container { max-width: 960px; margin: 0 auto; padding: 20px; }
+header { background: linear-gradient(135deg, #1a5276, #2e86c1); color: #fff; padding: 24px 0 20px; text-align: center; margin-bottom: 24px; border-radius: 0 0 12px 12px; }
+header h1 { font-size: 24px; margin-bottom: 4px; }
+header p { font-size: 14px; opacity: .85; }
+.card { background: #fff; border-radius: 10px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.card h2 { font-size: 18px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #eef; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.btn-primary { background: #2e86c1; color: #fff; }
+.btn-primary:hover { background: #1a5276; }
+.btn-primary:disabled { background: #93c5e8; cursor: not-allowed; }
+.btn-success { background: #27ae60; color: #fff; }
+.btn-success:hover { background: #1e8449; }
+.btn-secondary { background: #95a5a6; color: #fff; }
+.btn-secondary:hover { background: #7f8c8d; }
+.loading { display: none; text-align: center; padding: 40px; }
+.loading.active { display: block; }
+.spinner { width: 40px; height: 40px; border: 4px solid #eef; border-top-color: #2e86c1; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.result { display: none; }
+.result.active { display: block; }
+.slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.slot { border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all .2s; min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.slot:hover, .slot.dragover { border-color: #2e86c1; background: #eaf2f8; }
+.slot.has-file { border-color: #27ae60; background: #f0faf4; }
+.slot-icon { font-size: 32px; color: #bbb; }
+.slot-label { font-size: 14px; font-weight: 600; color: #555; margin-top: 4px; }
+.slot-hint { font-size: 11px; color: #999; margin-top: 2px; }
+.slot-filename { display: none; font-size: 13px; font-weight: 600; color: #27ae60; margin-top: 6px; padding: 4px 10px; background: #e8f5e9; border-radius: 4px; }
+.slot input { display: none; }
+.data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: 14px; }
+.data-grid .label { font-weight: 600; color: #666; }
+.data-grid .value { color: #222; word-break: break-all; }
+.preview-section { text-align: center; }
+.preview-section img { max-width: 100%; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+.download-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 4px; }
+.tag-ok { background: #d4edda; color: #155724; }
+.tag-missing { background: #fff3cd; color: #856404; }
+.mismatch-banner { display: none; padding: 14px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; margin-bottom: 16px; align-items: center; gap: 10px; }
+.mismatch-banner.active { display: flex; }
+.mismatch-banner.warn { background: #fff3cd; color: #856404; border-left: 4px solid #f39c12; }
+.mismatch-banner.ok { background: #d4edda; color: #155724; border-left: 4px solid #27ae60; }
+.status-summary { font-size: 13px; color: #666; margin-top: 8px; }
+@media (max-width: 600px) { .slot-grid { grid-template-columns: 1fr; } .data-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ID Card Generator</h1>
+  <p>Upload 4 screenshots to generate a printable Ethiopian ID card</p>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>Upload 4 Screenshots</h2>
+    <form id="uploadForm">
+      <div class="slot-grid">
+        <div class="slot" data-slot="text1">
+          <div class="slot-icon">&#128196;</div>
+          <div class="slot-label">ID Card (Main Text)</div>
+          <div class="slot-hint">1.jpg &mdash; Name, Gender, DOB, etc.</div>
+          <div class="slot-filename"></div>
+          <input type="file" accept=".png,.jpg,.jpeg" required>
+        </div>
+        <div class="slot" data-slot="text2">
+          <div class="slot-icon">&#128196;</div>
+          <div class="slot-label">ID Card (Supplementary)</div>
+          <div class="slot-hint">2.jpg &mdash; missing fields only</div>
+          <div class="slot-filename"></div>
+          <input type="file" accept=".png,.jpg,.jpeg" required>
+        </div>
+        <div class="slot" data-slot="fin_phone">
+          <div class="slot-icon">&#128222;</div>
+          <div class="slot-label">FIN &amp; Phone</div>
+          <div class="slot-hint">3.jpg &mdash; extract FIN, phone number</div>
+          <div class="slot-filename"></div>
+          <input type="file" accept=".png,.jpg,.jpeg" required>
+        </div>
+        <div class="slot" data-slot="photo_qr">
+          <div class="slot-icon">&#128247;</div>
+          <div class="slot-label">Photo &amp; QR Code</div>
+          <div class="slot-hint">4.jpg &mdash; extract photo + QR</div>
+          <div class="slot-filename"></div>
+          <input type="file" accept=".png,.jpg,.jpeg" required>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;user-select:none">
+          <input type="checkbox" name="photo_grayscale" id="photoGrayscale" style="width:18px;height:18px;cursor:pointer">
+          <span>Grayscale Photo</span>
+        </label>
+      </div>
+      <div style="margin-top:16px">
+        <button type="submit" class="btn btn-primary" id="processBtn" style="width:100%;justify-content:center">Generate ID Card</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Processing 4 screenshots...</p>
+    <small style="color:#999">OCR text &rarr; FIN/phone &rarr; photo/QR &rarr; render card</small>
+  </div>
+
+  <div class="card" id="errorCard" style="display:none;border-left:4px solid #e74c3c">
+    <h2 style="color:#e74c3c">Error</h2>
+    <p id="errorMsg"></p>
+  </div>
+
+  <div class="result" id="result">
+    <div class="mismatch-banner" id="mismatchBanner"></div>
+
+    <div class="card">
+      <h2>Extracted Data</h2>
+      <div class="data-grid" id="dataGrid"></div>
+      <div class="status-summary" id="statusSummary"></div>
+    </div>
+
+    <div class="card">
+      <h2>Generated ID Card</h2>
+      <div class="preview-section">
+        <img id="cardPreview" alt="Generated ID Card">
+        <div class="download-bar">
+          <a class="btn btn-success" id="downloadCard">Download Card</a>
+          <button class="btn btn-secondary" onclick="location.reload()">Process Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const slots = document.querySelectorAll('.slot');
+const slotMap = {};
+
+slots.forEach(slot => {
+  const input = slot.querySelector('input');
+  const name = slot.dataset.slot;
+
+  slot.addEventListener('click', () => input.click());
+
+  slot.addEventListener('dragover', (e) => { e.preventDefault(); slot.classList.add('dragover'); });
+  slot.addEventListener('dragleave', () => slot.classList.remove('dragover'));
+  slot.addEventListener('drop', (e) => {
+    e.preventDefault();
+    slot.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      updateSlot(slot, input);
+    }
+  });
+
+  input.addEventListener('change', () => updateSlot(slot, input));
+});
+
+function updateSlot(slot, input) {
+  const fnEl = slot.querySelector('.slot-filename');
+  if (input.files.length) {
+    fnEl.textContent = input.files[0].name;
+    fnEl.style.display = 'block';
+    slot.classList.add('has-file');
+  } else {
+    fnEl.textContent = '';
+    fnEl.style.display = 'none';
+    slot.classList.remove('has-file');
+  }
+}
+
+const FIELD_LABELS = {
+  english_name: 'English Name', amharic_name: 'Amharic Name',
+  sex: 'Sex', date_of_birth_gc: 'DOB (GC)', date_of_birth_ec: 'DOB (EC)',
+  nationality_en: 'Nationality', nationality_am: 'Nationality (Amharic)',
+  region_en: 'Region', region_am: 'Region (Amharic)',
+  subcity_en: 'Subcity', subcity_am: 'Subcity (Amharic)',
+  woreda_en: 'Woreda', woreda_am: 'Woreda (Amharic)',
+  fin: 'UIN / FIN', fcn: 'FCN', phone: 'Phone',
+  issue_date: 'Issue Date', issue_date_ec: 'Issue Date (EC)',
+  expired_date: 'Expiry Date', expired_date_ec: 'Expiry Date (EC)',
+};
+
+document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const formData = new FormData();
+  let allFilled = true;
+  slots.forEach(slot => {
+    const input = slot.querySelector('input');
+    if (!input.files.length) {
+      slot.style.borderColor = '#e74c3c';
+      allFilled = false;
+    } else {
+      formData.append(slot.dataset.slot, input.files[0]);
+    }
+  });
+  formData.append('photo_grayscale', document.getElementById('photoGrayscale').checked ? '1' : '0');
+
+  if (!allFilled) return alert('Please fill all 4 image slots');
+
+  document.getElementById('processBtn').disabled = true;
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('errorCard').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/process', { method: 'POST', body: formData });
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    // Mismatch banner
+    const banner = document.getElementById('mismatchBanner');
+    if (json.fin_mismatch) {
+      banner.className = 'mismatch-banner active warn';
+      banner.innerHTML = '&#9888; FIN from image 3 (' + json.fin_extracted + ') does <strong>not match</strong> UIN from ID card (' + json.uin_extracted + ')';
+    } else if (json.fin_extracted && json.uin_extracted) {
+      banner.className = 'mismatch-banner active ok';
+      banner.innerHTML = '&#10003; FIN matches UIN: ' + json.fin_extracted;
+    } else {
+      banner.className = 'mismatch-banner';
+      banner.innerHTML = '';
+    }
+
+    const data = json.data;
+    const grid = document.getElementById('dataGrid');
+    grid.innerHTML = '';
+    let found = 0, total = 0;
+    for (const [key, label] of Object.entries(FIELD_LABELS)) {
+      total++;
+      const val = data[key] || '';
+      if (val) found++;
+      grid.innerHTML += '<div class="label">' + label + (val ? '' : ' <span class="tag tag-missing">missing</span>') + '</div><div class="value">' + (val || '<span style="color:#ccc">—</span>') + '</div>';
+    }
+    document.getElementById('statusSummary').textContent = found + ' of ' + total + ' fields extracted';
+
+    if (json.final_card_base64) {
+      document.getElementById('cardPreview').src = 'data:image/png;base64,' + json.final_card_base64;
+      document.getElementById('downloadCard').href = '/api/download/' + json.session_id;
+    }
+
+    document.getElementById('result').classList.add('active');
+    window.scrollTo({ top: document.getElementById('result').offsetTop - 20, behavior: 'smooth' });
+  } catch (err) {
+    document.getElementById('errorMsg').textContent = err.message;
+    document.getElementById('errorCard').style.display = 'block';
+  } finally {
+    document.getElementById('processBtn').disabled = false;
+    document.getElementById('loading').classList.remove('active');
+  }
+});
+</script>
+</body>
+</html>

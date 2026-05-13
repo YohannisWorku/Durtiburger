@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Restaurant {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  logo      String?
+  primaryColor String? @default("#059669")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  categories Category[]
+}
+
+model Category {
+  id           String     @id @default(cuid())
+  name         String
+  order        Int        @default(0)
+  slug         String
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  items        MenuItem[]
+
+  @@unique([restaurantId, slug])
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  image       String?
+  order       Int          @default(0)
+  available   Boolean      @default(true)
+  featured    Boolean      @default(false)
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  tags        DietaryTag[]
+}
+
+model DietaryTag {
+  id     String   @id @default(cuid())
+  name   String
+  icon   String?
+  itemId String
+  item   MenuItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, name])
+}
+
+model Visitor {
+  id        String    @id @default(cuid())
+  deviceId  String    @unique
+  points    Int       @default(0)
+  lastVisit DateTime?
+  createdAt DateTime  @default(now())
+}
