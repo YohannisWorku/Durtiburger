@@ -3,22 +3,39 @@ import { createToken, createSessionCookie } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   try {
-    const { password } = await request.json();
+    const contentType = request.headers.get("content-type") || "";
+    let password: string;
+
+    if (contentType.includes("application/json")) {
+      const body = await request.json();
+      password = body.password;
+    } else {
+      const formData = await request.formData();
+      password = (formData.get("password") as string) || "";
+    }
+
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     if (!adminPassword) {
-      return NextResponse.json({ error: "Admin password not configured" }, { status: 500 });
+      return redirectWithError(request, "Admin password not configured");
     }
 
     if (password !== adminPassword) {
-      return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+      return redirectWithError(request, "Invalid password");
     }
 
     const token = await createToken();
-    const response = NextResponse.json({ success: true });
+    const redirectUrl = new URL("/admin", request.url);
+    const response = NextResponse.redirect(redirectUrl);
     response.cookies.set(createSessionCookie(token));
     return response;
   } catch {
-    return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+    return redirectWithError(request, "Invalid password");
   }
+}
+
+function redirectWithError(request: NextRequest, message: string) {
+  const url = new URL("/admin/login", request.url);
+  url.searchParams.set("error", message);
+  return NextResponse.redirect(url);
 }

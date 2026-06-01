@@ -180,26 +180,26 @@ export default function MenuPage() {
           <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-white" />
         </div>
         <div className="relative px-5 pt-14 pb-12">
-          <div className="flex items-center gap-6 max-w-4xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 max-w-7xl mx-auto">
             {restaurant.logo && (
-              <div className="shrink-0 w-28 h-28 rounded-full overflow-hidden ring-4 ring-white/30 shadow-lg">
+              <div className="shrink-0 w-20 h-20 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full overflow-hidden ring-4 ring-white/30 shadow-lg">
                 <Image
                   src={restaurant.logo}
                   alt={restaurant.name}
-                  width={112}
-                  height={112}
+                  width={144}
+                  height={144}
                   className="object-cover w-full h-full"
                 />
               </div>
             )}
-            <div className="min-w-0 flex-1">
-              <h1 className="text-4xl sm:text-5xl font-bold text-white drop-shadow-sm leading-tight">{restaurant.name}</h1>
+            <div className="min-w-0 flex-1 text-center sm:text-left">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white drop-shadow-sm leading-tight">{restaurant.name}</h1>
               <p className="text-sm text-white/80 mt-2 font-medium">
                 {allItems.length} item{allItems.length !== 1 ? "s" : ""} &middot; Tap to order
               </p>
             </div>
-            <div className="shrink-0 text-right">
-              <p className="text-2xl sm:text-3xl text-white/90 italic font-light tracking-wide leading-snug" style={{ fontFamily: "var(--font-playfair)" }}>
+            <div className="shrink-0 text-center sm:text-right">
+              <p className="text-lg sm:text-3xl lg:text-4xl text-white/90 italic font-light tracking-wide leading-snug" style={{ fontFamily: "var(--font-playfair)" }}>
                 taste, drink<br />&amp; comfort
               </p>
             </div>
@@ -228,7 +228,7 @@ export default function MenuPage() {
       )}
 
       <div className="sticky top-0 z-30 bg-stone-50/90 backdrop-blur-md border-b border-stone-200/60">
-        <div className="max-w-4xl mx-auto px-4 pt-3 pb-2.5">
+        <div className="max-w-7xl mx-auto px-4 pt-3 pb-2.5">
           <div className="relative mb-2.5">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
             <input
@@ -241,7 +241,7 @@ export default function MenuPage() {
           </div>
 
           {!search && (
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 -mx-1 px-1">
+            <div className="flex gap-2 overflow-x-auto md:overflow-x-visible md:flex-wrap pb-1 -mx-1 px-1">
               {showFeatured && (
                 <button
                   onClick={() => document.getElementById("featured-section")?.scrollIntoView({ behavior: "smooth" })}
@@ -275,7 +275,7 @@ export default function MenuPage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-5 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 py-5 space-y-8">
         {showFeatured && (
           <section
             id="featured-section"
@@ -288,15 +288,15 @@ export default function MenuPage() {
               <Star className="h-4 w-4" style={{ color: pc }} />
               <h2 className="text-sm font-semibold text-stone-700 uppercase tracking-wider">Featured</h2>
             </div>
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2">
+            <div className="flex gap-3 overflow-x-auto md:overflow-x-visible scrollbar-hide -mx-4 px-4 pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-3 md:-mx-0 md:px-0">
               {featuredItems.map((item) => (
                 <div
                   key={item.id}
-                  className="shrink-0 w-48 rounded-xl bg-white border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                  className="shrink-0 w-48 md:w-auto rounded-xl bg-white border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                 >
                   {item.image && (
                     <div className="relative h-28 w-full">
-                      <Image src={item.image} alt={item.name} fill className="object-cover" sizes="192px" />
+                      <Image src={item.image} alt={item.name} fill className="object-cover" sizes="(max-width: 768px) 192px, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw" />
                       <span
                         className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-medium text-white shadow"
                         style={{ backgroundColor: pc }}
@@ -344,7 +344,7 @@ export default function MenuPage() {
               {category.name}
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mt-3">
               {category.items.map((item) => (
                 <MenuItemCard key={item.id} item={item} primaryColor={pc} />
               ))}
@@ -380,7 +380,7 @@ function MenuItemCard({ item, primaryColor }: { item: MenuItem; primaryColor: st
             alt={item.name}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-300"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
             onError={() => setImgError(true)}
           />
         </div>
@@ -421,7 +421,7 @@ function LoadingSkeleton() {
     <div className="min-h-screen bg-stone-50">
       <div className="animate-pulse">
         <div className="bg-stone-200 h-48 rounded-b-3xl" />
-        <div className="max-w-2xl mx-auto px-4 pt-4 pb-2">
+        <div className="max-w-7xl mx-auto px-4 pt-4 pb-2">
           <div className="h-10 bg-stone-200 rounded-xl mb-3" />
           <div className="flex gap-2">
             {[1, 2, 3, 4].map((i) => (
@@ -429,7 +429,7 @@ function LoadingSkeleton() {
             ))}
           </div>
         </div>
-        <div className="max-w-2xl mx-auto px-4 py-5 space-y-6">
+        <div className="max-w-7xl mx-auto px-4 py-5 space-y-6">
           <div className="h-5 w-24 bg-stone-200 rounded mb-4" />
           <div className="flex gap-3 overflow-hidden">
             {[1, 2].map((i) => (

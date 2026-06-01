@@ -23,6 +23,16 @@
 # misc
 .DS_Store
 *.pem
+*.log
+.server.log
+
+# junk
+lo/
+__pycache__/
+errors.txt
+
+# database
+*.db
 
 # debug
 npm-debug.log*
