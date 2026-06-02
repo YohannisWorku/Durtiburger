@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
     if (isAdminApi) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.redirect(new URL(ADMIN_LOGIN_PATH, request.url));
+    return NextResponse.redirect(new URL(ADMIN_LOGIN_PATH, getBaseUrl(request)));
   }
 
   try {
@@ -30,10 +30,17 @@ export async function middleware(request: NextRequest) {
     if (isAdminApi) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const res = NextResponse.redirect(new URL(ADMIN_LOGIN_PATH, request.url));
+    const res = NextResponse.redirect(new URL(ADMIN_LOGIN_PATH, getBaseUrl(request)));
     res.cookies.set(COOKIE_NAME, "", { maxAge: 0, path: "/" });
     return res;
   }
+}
+
+function getBaseUrl(request: NextRequest): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const proto = request.headers.get("x-forwarded-proto") || "https";
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "localhost:3000";
+  return `${proto}://${host}`;
 }
 
 export const config = {

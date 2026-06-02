@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     }
 
     const token = await createToken();
-    const redirectUrl = new URL("/admin", request.url);
+    const redirectUrl = new URL("/admin", getBaseUrl(request));
     const response = NextResponse.redirect(redirectUrl);
     response.cookies.set(createSessionCookie(token));
     return response;
@@ -34,8 +34,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
+function getBaseUrl(request: NextRequest): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const proto = request.headers.get("x-forwarded-proto") || "https";
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "localhost:3000";
+  return `${proto}://${host}`;
+}
+
 function redirectWithError(request: NextRequest, message: string) {
-  const url = new URL("/admin/login", request.url);
+  const url = new URL("/admin/login", getBaseUrl(request));
   url.searchParams.set("error", message);
   return NextResponse.redirect(url);
 }
