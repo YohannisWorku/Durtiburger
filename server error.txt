@@ -1,0 +1,37 @@
+Starting Container
+Error [PrismaClientInitializationError]: Unable to require(`/app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node`).
+The Prisma engines do not seem to be compatible with your system. Please refer to the documentation about Prisma's system requirements: https://pris.ly/d/system-requirements
+Details: Error loading shared library libssl.so.1.1: No such file or directory (needed by /app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node)
+    at ignore-listed frames {
+  clientVersion: '5.22.0',
+  errorCode: undefined
+}
+}
+}
+The Prisma engines do not seem to be compatible with your system. Please refer to the documentation about Prisma's system requirements: https://pris.ly/d/system-requirements
+⨯ Error [PrismaClientInitializationError]: 
+Details: Error loading shared library libssl.so.1.1: No such file or directory (needed by /app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node)
+Unable to require(`/app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node`).
+    at ignore-listed frames {
+The Prisma engines do not seem to be compatible with your system. Please refer to the documentation about Prisma's system requirements: https://pris.ly/d/system-requirements
+  clientVersion: '5.22.0',
+The Prisma engines do not seem to be compatible with your system. Please refer to the documentation about Prisma's system requirements: https://pris.ly/d/system-requirements
+  errorCode: undefined
+Details: Error loading shared library libssl.so.1.1: No such file or directory (needed by /app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node)
+}
+⨯ Error [PrismaClientInitializationError]: 
+  clientVersion: '5.22.0',
+    at async m (.next/server/chunks/ssr/[root-of-the-server]__0pd0rgt._.js:1:5428) {
+  clientVersion: '5.22.0',
+  digest: '2642444464'
+  errorCode: undefined,
+⨯ Error [PrismaClientInitializationError]: 
+  errorCode: undefined,
+Invalid `prisma.restaurant.findFirst()` invocation:
+  digest: '2642444464'
+Details: Error loading shared library libssl.so.1.1: No such file or directory (needed by /app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node)
+}
+    at async m (.next/server/chunks/ssr/[root-of-the-server]__0pd0rgt._.js:1:5428) {
+Unable to require(`/app/node_modules/.prisma/client/libquery_engine-linux-musl.so.node`).
+  clientVersion: '5.22.0',
+The Prisma engines do not seem to be compatible with your system. Please refer to the documentation about Prisma's system requirements: https://pris.ly/d/system-requirements

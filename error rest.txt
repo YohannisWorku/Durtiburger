@@ -1,0 +1,35 @@
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-7mu4H06fwDCjmnxxr/xNHyuQC6pLTHr4M2E4jXw5WZs='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-Vqk9SQ25PlPx0Sj3j8eD+ylnTeI7y4Ng94UnfDu1OtI='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-OT1sZqgZYzChRRh/COHZuAyEl8bxzuMa0ssaE/zeGDw='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-MvD5dhI4G8+SNNKapkPsJvj/eDbgWx5yqn9tQ+rcD8s='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-Wbsk72OEwZ0MGfcCG87gle3UT5wBtabmjiwIJadpfVg='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-ZpuQ0Crl/ysZ9vjboHOTGGPwgR8RY/KAdmD6+hntPFk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-e+Bffqs48Ymxdgvtn7lgqO5Dv2MqF9krEpPCY5QHCt4='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-7ZEB3iwIbl9OCj1OgUzWykqwZU9UILM21/+NiUID6Gk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-tvklaFcAiKKhAKx2V6YtiZ1DxF4oT1xpjUGCfFG2r4U='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EiMRn+rV26vhuKdTYfnOQkhsJCKM2Rv+u+qzTP+Z7Cw='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 [Intervention] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-kYqpgcv2BlqUCOxuMyVlJPyaihQRPPkmzQbpdXcdTT0='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+my-restaurant:1 Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-QAlSewaQLi/NPCznjAZSyvQ72heD0VdxmNDDkZeCxgc='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+forward-logs-shared.ts:95 Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+debug-channel.ts:46 Uncaught (in promise) InvariantError: Invariant: Expected a request ID to be defined for the document via self.__next_r. This is a bug in Next.js.
+    at createDebugChannel (debug-channel.ts:46:13)
+    at module evaluation (app-index.tsx:220:18)
+    at hmr-runtime.ts:650:21
+    at runModuleExecutionHooks (dev-base.ts:213:7)
+    at instantiateModuleShared (hmr-runtime.ts:648:5)
+    at instantiateModule (dev-base.ts:181:10)
+    at getOrInstantiateModuleFromParent (dev-base.ts:135:10)
+    at DevContext.commonJsRequire [as r] (runtime-utils.ts:440:10)
+    at app-next-turbopack.ts:12:31
+    at app-bootstrap.ts:79:5
+    at loadScriptsInSequence (app-bootstrap.ts:23:12)
+    at appBootstrap (app-bootstrap.ts:61:3)
+    at module evaluation (app-next-turbopack.ts:11:13)
+    at hmr-runtime.ts:650:21
+    at runModuleExecutionHooks (dev-base.ts:213:7)
+    at instantiateModuleShared (hmr-runtime.ts:648:5)
+    at instantiateModule (dev-base.ts:181:10)
+    at getOrInstantiateRuntimeModule (dev-base.ts:101:10)
+    at Object.registerChunk (runtime-backend-dom.ts:65:11)

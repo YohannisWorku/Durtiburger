@@ -12,7 +12,9 @@ interface Tag {
 interface MenuItem {
   id: string;
   name: string;
+  nameAm: string | null;
   description: string | null;
+  descriptionAm: string | null;
   price: number;
   image: string | null;
   order: number;
@@ -26,6 +28,7 @@ interface MenuItem {
 interface Category {
   id: string;
   name: string;
+  nameAm: string | null;
   slug: string;
   order: number;
   items: MenuItem[];
@@ -36,6 +39,7 @@ export default function AdminMenuPage() {
   const [loading, setLoading] = useState(true);
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryNameAm, setNewCategoryNameAm] = useState("");
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showItemForm, setShowItemForm] = useState(false);
 
@@ -60,10 +64,11 @@ export default function AdminMenuPage() {
     const res = await fetch("/api/admin/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newCategoryName }),
+      body: JSON.stringify({ name: newCategoryName, nameAm: newCategoryNameAm || null }),
     });
     if (res.ok) {
       setNewCategoryName("");
+      setNewCategoryNameAm("");
       setShowAddCategory(false);
       fetchMenu();
     }
@@ -118,11 +123,11 @@ export default function AdminMenuPage() {
 
       {showAddCategory && (
         <div className="rounded-lg bg-white border border-stone-200 p-4 mb-6">
-          <div className="flex gap-2">
+          <div className="flex gap-2 mb-2">
             <input
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              placeholder="Category name..."
+              placeholder="Category name (English)"
               className="flex-1 rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               onKeyDown={(e) => e.key === "Enter" && addCategory()}
               autoFocus
@@ -130,10 +135,17 @@ export default function AdminMenuPage() {
             <button onClick={addCategory} className="rounded-lg bg-emerald-600 px-4 py-2 text-white text-sm font-medium hover:bg-emerald-700">
               Add
             </button>
-            <button onClick={() => { setShowAddCategory(false); setNewCategoryName(""); }} className="rounded-lg border border-stone-300 px-4 py-2 text-sm text-stone-600 hover:bg-stone-50">
+            <button onClick={() => { setShowAddCategory(false); setNewCategoryName(""); setNewCategoryNameAm(""); }} className="rounded-lg border border-stone-300 px-4 py-2 text-sm text-stone-600 hover:bg-stone-50">
               Cancel
             </button>
           </div>
+          <input
+            value={newCategoryNameAm}
+            onChange={(e) => setNewCategoryNameAm(e.target.value)}
+            placeholder="Category name (አማርኛ)"
+            className="w-full rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            onKeyDown={(e) => e.key === "Enter" && addCategory()}
+          />
         </div>
       )}
 
@@ -157,7 +169,9 @@ export default function AdminMenuPage() {
                       setEditingItem({
                         id: "",
                         name: "",
+                        nameAm: "",
                         description: "",
+                        descriptionAm: "",
                         price: 0,
                         image: "",
                         order: category.items.length,
@@ -270,7 +284,9 @@ function ItemFormModal({
   onSave: () => void;
 }) {
   const [name, setName] = useState(item.name);
+  const [nameAm, setNameAm] = useState(item.nameAm || "");
   const [description, setDescription] = useState(item.description || "");
+  const [descriptionAm, setDescriptionAm] = useState(item.descriptionAm || "");
   const [price, setPrice] = useState(item.price.toString());
   const [image, setImage] = useState(item.image || "");
   const [categoryId, setCategoryId] = useState(item.categoryId);
@@ -302,7 +318,9 @@ function ItemFormModal({
 
     const body = {
       name,
+      nameAm: nameAm || null,
       description: description || null,
+      descriptionAm: descriptionAm || null,
       price: parseFloat(price),
       image: image || null,
       categoryId,
@@ -349,7 +367,7 @@ function ItemFormModal({
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">Name *</label>
+            <label className="block text-sm font-medium text-stone-700 mb-1">Name (English) *</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -359,10 +377,29 @@ function ItemFormModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-stone-700 mb-1">Name (አማርኛ)</label>
+            <input
+              value={nameAm}
+              onChange={(e) => setNameAm(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1">Description (English)</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+              className="w-full rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1">Description (አማርኛ)</label>
+            <textarea
+              value={descriptionAm}
+              onChange={(e) => setDescriptionAm(e.target.value)}
               rows={2}
               className="w-full rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />

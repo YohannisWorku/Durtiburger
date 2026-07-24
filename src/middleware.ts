@@ -5,6 +5,29 @@ const COOKIE_NAME = "digmenu_admin";
 const ADMIN_LOGIN_PATH = "/admin/login";
 const ADMIN_API_PATH = "/api/admin";
 
+function isValidOrigin(request: NextRequest, pathname: string): boolean {
+  if (!pathname.startsWith(ADMIN_API_PATH)) return true;
+  if (request.method === "GET") return true;
+
+  const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+
+  // Allow requests without Origin/Referer (CLI tools, mobile apps, etc.)
+  // CSRF protection relies on SameSite cookie + Origin validation when present
+  if (!origin && !referer) return true;
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
+  const allowedOrigins = [siteUrl, "http://localhost:3000"];
+
+  const check = (url: string): boolean =>
+    allowedOrigins.some((allowed) => allowed && url.startsWith(allowed));
+
+  if (origin && check(origin)) return true;
+  if (referer && check(referer)) return true;
+
+  return false;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -12,6 +35,10 @@ export async function middleware(request: NextRequest) {
   const isAdminApi = pathname.startsWith(ADMIN_API_PATH) && !pathname.startsWith(`${ADMIN_API_PATH}/login`);
 
   if (!isAdminPage && !isAdminApi) return NextResponse.next();
+
+  if (isAdminApi && !isValidOrigin(request, pathname)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const token = request.cookies.get(COOKIE_NAME)?.value;
   if (!token) {
@@ -23,7 +50,11 @@ export async function middleware(request: NextRequest) {
 
   try {
     const { jwtVerify } = await import("jose");
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET || "fallback-secret");
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      return NextResponse.json({ error: "Server misconfigured" }, { status: 500 });
+    }
+    const secret = new TextEncoder().encode(jwtSecret);
     await jwtVerify(token, secret);
     return NextResponse.next();
   } catch {

@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
     const { deviceId } = await request.json();
     if (!deviceId) {
       return NextResponse.json({ error: "deviceId required" }, { status: 400 });
+    }
+
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    if (!checkRateLimit(`visit:${ip}`, 20, 24 * 60 * 60 * 1000)) {
+      return NextResponse.json({ error: "Too many visits from this network" }, { status: 429 });
     }
 
     const now = new Date();

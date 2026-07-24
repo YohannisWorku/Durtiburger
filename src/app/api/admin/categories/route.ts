@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
+import { z } from "zod";
+
+function stripHtml(v: string): string {
+  return v.replace(/<[^>]*>/g, "");
+}
+
+const createCategorySchema = z.object({
+  name: z.string().min(1).max(100).transform(stripHtml),
+  nameAm: z.string().nullable().optional().transform((v) => v ? stripHtml(v) : v),
+});
+
+const updateCategorySchema = z.object({
+  name: z.string().min(1).max(100).optional().transform((v) => v ? stripHtml(v) : v),
+  nameAm: z.string().nullable().optional().transform((v) => v ? stripHtml(v) : v),
+});
 
 export async function GET() {
   try {
@@ -26,10 +41,8 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { name } = await request.json();
-    if (!name) {
-      return NextResponse.json({ error: "Name is required" }, { status: 400 });
-    }
+    const body = await request.json();
+    const parsed = createCategorySchema.parse(body);
 
     let restaurant = await prisma.restaurant.findFirst();
     if (!restaurant) {
@@ -41,8 +54,9 @@ export async function POST(request: NextRequest) {
     const count = await prisma.category.count({ where: { restaurantId: restaurant.id } });
     const category = await prisma.category.create({
       data: {
-        name,
-        slug: slugify(name),
+        name: parsed.name,
+        nameAm: parsed.nameAm || null,
+        slug: slugify(parsed.name),
         order: count,
         restaurantId: restaurant.id,
       },
@@ -50,6 +64,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ category }, { status: 201 });
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
+    }
     return NextResponse.json({ error: "Failed to create category" }, { status: 500 });
   }
 }

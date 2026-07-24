@@ -6,6 +6,7 @@ import { slugify } from "@/lib/utils";
 
 export default function AdminSettingsPage() {
   const [name, setName] = useState("");
+  const [nameAm, setNameAm] = useState("");
   const [slug, setSlug] = useState("");
   const [logo, setLogo] = useState("");
   const [primaryColor, setPrimaryColor] = useState("#059669");
@@ -22,6 +23,7 @@ export default function AdminSettingsPage() {
       .then((data) => {
         if (data.restaurant) {
           setName(data.restaurant.name || "");
+          setNameAm(data.restaurant.nameAm || "");
           setSlug(data.restaurant.slug || "");
           setLogo(data.restaurant.logo || "");
           const color = data.restaurant.primaryColor || "#059669";
@@ -77,6 +79,7 @@ export default function AdminSettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name || null,
+          nameAm: nameAm || null,
           slug: slug || null,
           logo: logo || null,
           primaryColor: /^#[0-9a-fA-F]{6}$/.test(primaryColor) ? primaryColor : "#059669",
@@ -94,6 +97,7 @@ export default function AdminSettingsPage() {
 
   const handleReset = () => {
     setName("");
+    setNameAm("");
     setSlug("");
     setLogo("");
     setPrimaryColor("#059669");
@@ -113,12 +117,22 @@ export default function AdminSettingsPage() {
           <h2 className="font-semibold text-lg mb-4">Restaurant Details</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">Restaurant Name</label>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Restaurant Name (English)</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="e.g. Bella Italia"
+                className="w-full rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Restaurant Name (አማርኛ)</label>
+              <input
+                type="text"
+                value={nameAm}
+                onChange={(e) => setNameAm(e.target.value)}
+                placeholder="ለምሳሌ ቤላ ኢጣሊያ"
                 className="w-full rounded-lg border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>

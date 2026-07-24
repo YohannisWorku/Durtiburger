@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { UtensilsCrossed, LayoutDashboard, QrCode, Settings, LogOut } from "lucide-react";
+import { UtensilsCrossed, LayoutDashboard, QrCode, Settings, LogOut, Dices } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -13,6 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
+    { href: "/admin/spin", label: "Spin Wheel", icon: Dices },
     { href: "/admin/qr", label: "QR Code", icon: QrCode },
     { href: "/admin/settings", label: "Settings", icon: Settings },
   ];

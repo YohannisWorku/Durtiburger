@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
+import { z } from "zod";
+
+function stripHtml(v: string): string {
+  return v.replace(/<[^>]*>/g, "");
+}
 
 export async function GET() {
   try {
@@ -16,27 +21,35 @@ export async function GET() {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { name, slug, logo, primaryColor } = await request.json();
+    const body = await request.json();
+    const parsed = z.object({
+      name: z.string().min(1).max(100).optional().transform((v) => v ? stripHtml(v) : v),
+      nameAm: z.string().nullable().optional().transform((v) => v ? stripHtml(v) : v),
+      slug: z.string().min(1).max(100).optional(),
+      logo: z.string().nullable().optional(),
+      primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    }).parse(body);
 
     let restaurant = await prisma.restaurant.findFirst();
 
     if (!restaurant) {
       restaurant = await prisma.restaurant.create({
         data: {
-          name: name || "My Restaurant",
-          slug: slug || slugify(name || "my-restaurant"),
-          logo: logo || null,
-          primaryColor: primaryColor || "#059669",
+          name: parsed.name || "My Restaurant",
+          slug: parsed.slug || slugify(parsed.name || "my-restaurant"),
+          logo: parsed.logo || null,
+          primaryColor: parsed.primaryColor || "#059669",
         },
       });
       return NextResponse.json({ restaurant }, { status: 201 });
     }
 
     const data: Record<string, string | null> = {};
-    if (name !== undefined) data.name = name;
-    if (slug !== undefined) data.slug = slug;
-    if (logo !== undefined) data.logo = logo;
-    if (primaryColor !== undefined) data.primaryColor = primaryColor;
+    if (parsed.name !== undefined) data.name = parsed.name;
+    if (parsed.nameAm !== undefined) data.nameAm = parsed.nameAm;
+    if (parsed.slug !== undefined) data.slug = parsed.slug;
+    if (parsed.logo !== undefined) data.logo = parsed.logo;
+    if (parsed.primaryColor !== undefined) data.primaryColor = parsed.primaryColor;
 
     restaurant = await prisma.restaurant.update({
       where: { id: restaurant.id },
@@ -44,7 +57,10 @@ export async function PUT(request: NextRequest) {
     });
 
     return NextResponse.json({ restaurant });
-  } catch {
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
+    }
     return NextResponse.json({ error: "Failed to save settings" }, { status: 500 });
   }
 }

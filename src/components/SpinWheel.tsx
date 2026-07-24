@@ -3,38 +3,80 @@
 import { useState, useEffect } from "react";
 import { Sparkles, X } from "lucide-react";
 import { getDeviceId } from "@/lib/device";
+import { useLanguage } from "@/context/LanguageContext";
+import { t } from "@/lib/translations";
 
-const SEGMENTS = [
-  { label: "Lose", color: "#ef4444" },
-  { label: "Win", color: "#fbbf24" },
-  { label: "Try Again", color: "#22c55e" },
-  { label: "Miss", color: "#3b82f6" },
-  { label: "Almost", color: "#ef4444" },
-  { label: "Nope", color: "#fbbf24" },
-  { label: "Close!", color: "#22c55e" },
-  { label: "Next Time", color: "#3b82f6" },
+const COLORS = [
+  "#e74c3c",
+  "#e67e22",
+  "#2ecc71",
+  "#3498db",
+  "#9b59b6",
+  "#1abc9c",
+  "#f39c12",
+];
+
+const FALLBACK_ITEMS = [
+  { name: "Burger", nameAm: "በርገር" },
+  { name: "Pizza", nameAm: "ፒዛ" },
+  { name: "Pasta", nameAm: "ፓስታ" },
+  { name: "Salad", nameAm: "ሰላጣ" },
+  { name: "Steak", nameAm: "ስቴክ" },
+  { name: "Sushi", nameAm: "ሱሺ" },
+  { name: "Coffee", nameAm: "ቡና" },
 ];
 
 const WHEEL_SIZE = 260;
-const SEGMENT_COUNT = 8;
-const SEGMENT_ANGLE = 360 / SEGMENT_COUNT;
-
-const gradientStops = SEGMENTS.map((seg, i) => {
-  const start = i * SEGMENT_ANGLE;
-  const end = (i + 1) * SEGMENT_ANGLE;
-  return `${seg.color} ${start}deg ${end}deg`;
-}).join(", ");
 
 interface SpinWheelProps {
   points: number;
   onPointsChange: (points: number) => void;
   onClose: () => void;
+  initialItems?: { name: string; nameAm: string | null }[];
 }
 
-export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheelProps) {
+export default function SpinWheel({ points, onPointsChange, onClose, initialItems }: SpinWheelProps) {
+  const { lang } = useLanguage();
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [message, setMessage] = useState("");
+  const [won, setWon] = useState(false);
+  const [spinItems, setSpinItems] = useState(initialItems?.length ? initialItems : FALLBACK_ITEMS);
+  const [itemsLoaded, setItemsLoaded] = useState(!!(initialItems?.length));
+
+  useEffect(() => {
+    if (initialItems?.length) return;
+    fetch("/api/spin-items")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.items && data.items.length > 0) {
+          setSpinItems(data.items);
+        }
+        setItemsLoaded(true);
+      })
+      .catch(() => setItemsLoaded(true));
+  }, [initialItems]);
+
+  const itemSegments = spinItems.slice(0, 7).map((item, i) => ({
+    label: lang === "am" && item.nameAm ? item.nameAm : item.name,
+    color: COLORS[i],
+  }));
+
+  const segments = [
+    ...itemSegments,
+    { label: t("spin.segment.tryAgain", lang), color: "#95a5a6" },
+  ];
+
+  const SEGMENT_COUNT = segments.length;
+  const SEGMENT_ANGLE = 360 / SEGMENT_COUNT;
+
+  const gradientStops = segments
+    .map((seg, i) => {
+      const start = i * SEGMENT_ANGLE;
+      const end = (i + 1) * SEGMENT_ANGLE;
+      return `${seg.color} ${start}deg ${end}deg`;
+    })
+    .join(", ");
 
   useEffect(() => {
     if (message) {
@@ -43,10 +85,14 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
     }
   }, [message, onClose]);
 
+  const truncate = (s: string, max: number) =>
+    s.length > max ? s.slice(0, max - 1) + "\u2026" : s;
+
   const spin = async () => {
-    if (spinning || points < 1) return;
+    if (spinning || points < 1 || !itemsLoaded) return;
     setSpinning(true);
     setMessage("");
+    setWon(false);
 
     const res = await fetch("/api/spin", {
       method: "POST",
@@ -62,8 +108,8 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
     const data = await res.json();
     onPointsChange(data.points);
 
-    const loseIndices = [0, 2, 3, 4, 5, 6, 7];
-    const targetIndex = loseIndices[Math.floor(Math.random() * loseIndices.length)];
+    const tryAgainIndex = SEGMENT_COUNT - 1;
+    const targetIndex = Math.floor(Math.random() * SEGMENT_COUNT);
     const midAngle = targetIndex * SEGMENT_ANGLE + SEGMENT_ANGLE / 2;
     const extraSpins = 5 + Math.floor(Math.random() * 3);
     const targetRotation = extraSpins * 360 + (360 - midAngle);
@@ -71,7 +117,18 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
     setRotation((prev) => prev + targetRotation);
 
     setTimeout(() => {
-      setMessage(data.message);
+      if (targetIndex === tryAgainIndex) {
+        setMessage(t("spin.wonTryAgain", lang));
+        setWon(false);
+      } else {
+        setMessage(
+          t("spin.wonItem", lang).replace(
+            "{item}",
+            segments[targetIndex]?.label || ""
+          )
+        );
+        setWon(true);
+      }
       setSpinning(false);
     }, 3500);
   };
@@ -88,13 +145,15 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
 
         <div className="text-center mb-5 mt-2">
           <Sparkles className="h-7 w-7 text-amber-400 mx-auto mb-1" />
-          <h2 className="text-xl font-bold text-stone-800">Lucky Spin</h2>
-          <p className="text-xs text-stone-500 mt-0.5">Spend 1 point for a chance to win!</p>
+          <h2 className="text-xl font-bold text-stone-800">{t("spin.title", lang)}</h2>
+          <p className="text-xs text-stone-500 mt-0.5">{t("spin.subtitle", lang)}</p>
         </div>
 
         <div className="flex items-center justify-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 mx-auto w-fit mb-5">
           <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-          <span className="text-sm font-semibold text-amber-700">{points} points</span>
+          <span className="text-sm font-semibold text-amber-700">
+            {points} {t("points.label", lang)}
+          </span>
         </div>
 
         <div className="relative flex justify-center mb-5">
@@ -107,16 +166,20 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
             style={{
               width: WHEEL_SIZE,
               height: WHEEL_SIZE,
-              transition: spinning ? "transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99)" : "none",
+              transition: spinning
+                ? "transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99)"
+                : "none",
               transform: `rotate(${rotation}deg)`,
             }}
           >
             <div
               className="w-full h-full rounded-full"
-              style={{ background: `conic-gradient(from 0deg, ${gradientStops})` }}
+              style={{
+                background: `conic-gradient(from 0deg, ${gradientStops})`,
+              }}
             />
 
-            {SEGMENTS.map((seg, i) => {
+            {segments.map((seg, i) => {
               const angle = i * SEGMENT_ANGLE + SEGMENT_ANGLE / 2;
               const rad = (angle * Math.PI) / 180;
               const radius = WHEEL_SIZE / 2 - 24;
@@ -135,7 +198,7 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
                     textAlign: "center",
                   }}
                 >
-                  {seg.label}
+                  {truncate(seg.label, 14)}
                 </span>
               );
             })}
@@ -148,20 +211,33 @@ export default function SpinWheel({ points, onPointsChange, onClose }: SpinWheel
 
         <button
           onClick={spin}
-          disabled={spinning || points < 1}
+          disabled={spinning || points < 1 || !itemsLoaded}
           className="w-full rounded-full bg-emerald-600 px-8 py-3 text-white font-bold text-base shadow-lg hover:bg-emerald-700 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95"
         >
-          {spinning ? "Spinning..." : `SPIN (1 point)`}
+          {spinning ? t("spin.spinning", lang) : t("spin.spin", lang)}
         </button>
 
         {points < 1 && (
-          <p className="text-xs text-stone-400 mt-2 text-center">Visit the menu daily to earn more points!</p>
+          <p className="text-xs text-stone-400 mt-2 text-center">
+            {t("spin.noPoints", lang)}
+          </p>
         )}
 
         {message && (
-          <div className="mt-4 rounded-xl bg-stone-50 border border-stone-200 px-5 py-3.5 text-center">
-            <p className="text-base font-semibold text-stone-700">{message}</p>
-            <p className="text-xs text-stone-400 mt-1">Try again tomorrow for more points!</p>
+          <div
+            className={`mt-4 rounded-xl border px-5 py-3.5 text-center ${
+              won
+                ? "bg-emerald-50 border-emerald-200"
+                : "bg-stone-50 border-stone-200"
+            }`}
+          >
+            <p
+              className={`text-base font-semibold ${
+                won ? "text-emerald-700" : "text-stone-700"
+              }`}
+            >
+              {message}
+            </p>
           </div>
         )}
       </div>
